@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Core Ops Q1 Review + Q2 Preview | Zinc Work</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --zinc-teal: #00FFCE;
+            --zinc-dark: #000000;
+            --zinc-gray: #6C6C6C;
+            --zinc-peach: #F7E2DA;
+            --zinc-peach-light: #FFEBDE;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--zinc-peach);
+            color: var(--zinc-dark);
+            overflow: hidden;
+        }
+        .presentation { width: 100vw; height: 100vh; position: relative; }
+        .slide {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            padding: 60px 80px;
+            display: none; flex-direction: column;
+            background: var(--zinc-peach);
+        }
+        .slide.active { display: flex; }
+        .slide.center { justify-content: center; align-items: center; text-align: center; }
+        .slide-number { position: absolute; bottom: 30px; right: 40px; font-size: 13px; color: var(--zinc-gray); }
+        .logo { position: absolute; top: 24px; left: 36px; }
+        h1 { font-size: 56px; font-weight: 700; margin-bottom: 20px; color: var(--zinc-dark); line-height: 1.1; }
+        h1 span { color: var(--zinc-teal); }
+        h2 { font-size: 38px; font-weight: 600; margin-bottom: 30px; color: var(--zinc-dark); }
+        h2 span { color: var(--zinc-teal); }
+        h3 { font-size: 22px; font-weight: 600; margin-bottom: 12px; color: var(--zinc-teal); }
+        h4 { font-size: 17px; font-weight: 600; margin-bottom: 10px; color: var(--zinc-dark); }
+        p { font-size: 22px; line-height: 1.6; color: var(--zinc-gray); }
+        .subtitle { font-size: 26px; color: var(--zinc-gray); margin-bottom: 30px; }
+        .content-area { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; padding-top: 10px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 10px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-top: 10px; }
+        .card {
+            background: white; border-radius: 12px; padding: 22px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .card h4 { color: var(--zinc-teal); margin-bottom: 12px; font-size: 15px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .card p { font-size: 16px; color: var(--zinc-gray); line-height: 1.5; }
+        .card ul { list-style: none; padding: 0; }
+        .card li { padding: 7px 0; border-bottom: 1px solid #f0f0f0; font-size: 15px; color: var(--zinc-gray); }
+        .card li:last-child { border-bottom: none; }
+        .highlight-box {
+            background: white; border-left: 4px solid var(--zinc-teal);
+            padding: 20px 26px; margin: 12px 0;
+            border-radius: 0 12px 12px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .highlight-box p { font-size: 18px; }
+        .stat-box {
+            background: var(--zinc-dark); border-radius: 12px;
+            padding: 28px; text-align: center;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .stat-box .number { font-size: 52px; font-weight: 700; color: var(--zinc-teal); line-height: 1; }
+        .stat-box .label { font-size: 15px; color: rgba(255,255,255,0.7); margin-top: 8px; }
+        .arrow-row {
+            display: flex; align-items: center; gap: 16px;
+            background: white; border-radius: 12px; padding: 18px 24px;
+            margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        .arrow-row .before { font-size: 17px; color: var(--zinc-gray); flex: 1; }
+        .arrow-row .arrow { font-size: 22px; color: var(--zinc-teal); font-weight: 700; }
+        .arrow-row .after { font-size: 17px; color: var(--zinc-dark); font-weight: 600; flex: 1; }
+        .flow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+        .flow-step {
+            background: white; padding: 12px 20px; border-radius: 8px;
+            font-size: 15px; font-weight: 600; color: var(--zinc-dark);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+        .flow-arrow { color: var(--zinc-teal); font-size: 20px; font-weight: 700; }
+        .tag {
+            display: inline-block; background: var(--zinc-teal); color: var(--zinc-dark);
+            border-radius: 20px; padding: 3px 12px; font-size: 13px; font-weight: 600;
+            margin-right: 6px; margin-bottom: 6px;
+        }
+        .big-stat-center {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            flex: 1;
+        }
+        .big-stat-center .number { font-size: 100px; font-weight: 700; color: var(--zinc-dark); line-height: 1; }
+        .big-stat-center .sub { font-size: 28px; color: var(--zinc-teal); font-weight: 600; margin-top: 10px; }
+        .big-stat-center .caption { font-size: 20px; color: var(--zinc-gray); margin-top: 14px; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; margin-top: 10px; }
+        .closing-statement {
+            font-size: 32px; font-weight: 600; color: var(--zinc-dark);
+            line-height: 1.4; text-align: center; max-width: 700px;
+        }
+        .closing-statement span { color: var(--zinc-teal); }
+        .nav-dots {
+            position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 8px;
+        }
+        .nav-dot {
+            width: 9px; height: 9px; border-radius: 50%;
+            background: #ddd; cursor: pointer; transition: background 0.3s;
+        }
+        .nav-dot.active { background: var(--zinc-teal); }
+
+        /* Logo SVG inline */
+        .logo-svg { display: block; }
+    </style>
+</head>
+<body>
+<div class="presentation">
+
+    <!-- SLIDE 1: Title -->
+    <div class="slide active center">
+        <div class="logo">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="120" height="41"><defs><linearGradient id="zg1" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg1)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg>
+        </div>
+        <h1>Core Ops<br><span>Q1 Review + Q2 Preview</span></h1>
+        <p class="subtitle">April 2026 · 10 minutes</p>
+        <div class="slide-number">1 / 14</div>
+    </div>
+
+    <!-- SLIDE 2: What We Set Out to Do -->
+    <div class="slide">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg2" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg2)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <h2>What We <span>Set Out to Do</span></h2>
+        <div class="content-area">
+            <div class="grid-3">
+                <div class="card">
+                    <h4>Data Infrastructure</h4>
+                    <p>Give the team faster, more reliable insight into what's happening across accounts</p>
+                </div>
+                <div class="card">
+                    <h4>Automate the Manual</h4>
+                    <p>Remove repetitive ops work so the team can focus on higher-value problems</p>
+                </div>
+                <div class="card">
+                    <h4>Build the Team</h4>
+                    <p>AI adoption, associate programme, and bringing in the right hire for RevOps depth</p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">2 / 14</div>
+    </div>
+
+    <!-- SLIDE 3: Sigma -->
+    <div class="slide">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg3" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg3)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <h2>Data Infrastructure: <span>Sigma</span></h2>
+        <div class="content-area">
+            <div class="two-col">
+                <div>
+                    <div class="card" style="margin-bottom: 16px;">
+                        <h4>ThoughtSpot — Evaluated &amp; Rejected</h4>
+                        <ul>
+                            <li>Per-user consumption model</li>
+                            <li>Heavy dependency on warehouse setup</li>
+                            <li>Doesn't scale at our size</li>
+                        </ul>
+                    </div>
+                    <div class="card" style="border-left: 4px solid var(--zinc-teal);">
+                        <h4>Sigma — Selected ✓</h4>
+                        <ul>
+                            <li>Spreadsheet-style interface, warehouse power</li>
+                            <li>Unlimited view seats</li>
+                            <li>Operating layer — not just reporting</li>
+                        </ul>
+                    </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <div class="stat-box">
+                        <div class="number">March 10</div>
+                        <div class="label">Contract signed</div>
+                    </div>
+                    <div class="highlight-box">
+                        <p>Pilot live across Core Ops. Sigma is now how we look at account data — not a dashboard, an operating layer.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">3 / 14</div>
+    </div>
+
+    <!-- SLIDE 4: Traffic Lights -->
+    <div class="slide">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg4" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg4)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <h2>Traffic Lights: <span>Monthly → Daily</span></h2>
+        <div class="content-area">
+            <div class="arrow-row" style="margin-bottom: 20px;">
+                <div class="before">Updates every 30 days (at best)</div>
+                <div class="arrow">→</div>
+                <div class="after">Daily updates via Sigma</div>
+            </div>
+            <div class="highlight-box">
+                <p>We delivered on what we promised. The team asked for faster visibility — it's there.</p>
+            </div>
+            <div class="grid-2" style="margin-top: 20px;">
+                <div class="card">
+                    <h4>What's working</h4>
+                    <ul>
+                        <li>Daily refresh live</li>
+                        <li>Account health visible in real time</li>
+                        <li>Infrastructure is solid</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>What's next</h4>
+                    <ul>
+                        <li>Still working out the kinks</li>
+                        <li>Want to make it more useful, not just faster</li>
+                        <li>Q2: build on top of this foundation</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">4 / 14</div>
+    </div>
+
+    <!-- SLIDE 5: PAYG Time Savings -->
+    <div class="slide">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg5" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg5)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <h2>PAYG: <span>Time Savings in Practice</span></h2>
+        <div class="content-area">
+            <div class="arrow-row">
+                <div class="before">📄 Sending invoices<br><span style="font-size:22px; font-weight:700; color:#000;">4 days</span></div>
+                <div class="arrow">→</div>
+                <div class="after"><span style="font-size:22px; font-weight:700; color:var(--zinc-teal);">1 working day</span></div>
+            </div>
+            <div class="arrow-row">
+                <div class="before">🔁 Reconciliation<br><span style="font-size:22px; font-weight:700; color:#000;">2–3 hours</span></div>
+                <div class="arrow">→</div>
+                <div class="after"><span style="font-size:22px; font-weight:700; color:var(--zinc-teal);">10–15 minutes</span></div>
+            </div>
+            <div class="highlight-box" style="margin-top: 20px;">
+                <p>Same output. Fraction of the effort. These are real numbers from the team — not projections.</p>
+            </div>
+        </div>
+        <div class="slide-number">5 / 14</div>
+    </div>
+
+    <!-- SLIDE 6: Autorenew -->
+    <div class="slide">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg6" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg6)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <h2>Autorenew: <span>What We Built</span></h2>
+        <div class="content-area">
+            <div class="flow" style="margin-bottom: 20px;">
+                <div class="flow-step">HubSpot<br><small style="color:var(--zinc-gray); font-weight:400;">renewal dates</small></div>
+                <div class="flow-arrow">+</div>
+                <div class="flow-step">Warehouse<br><small style="color:var(--zinc-gray); font-weight:400;">point-in-time spend</small></div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">T-90 calculation<br><small style="color:var(--zinc-gray); font-weight:400;">route by bracket</small></div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">Write back<br><small style="color:var(--zinc-gray); font-weight:400;">to HubSpot</small></div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">Workflows<br><small style="color:var(--zinc-gray); font-weight:400;">trigger</small></div>
+            </div>
+            <div class="grid-2">
+                <div class="highlight-box">
+                    <p>Bidirectional pipeline. Not just a HubSpot workflow — the warehouse calculates the position, then writes the decision back.</p>
+                </div>
+                <div class="card">
+                    <h4>Status</h4>
+                    <ul>
+                        <li>Go-live: April 1 ✓</li>
+                        <li>One manual step remaining (testing phase)</li>
+                        <li>Multi-system: HubSpot + Stripe + Appdata</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">6 / 14</div>
+    </div>
+
+    <!-- SLIDE 7: Warehouse / Zhen -->
+    <div class="slide">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg7" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg7)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <h2>Warehouse: <span>Zhen's SQL Rebuild</span></h2>
+        <div class="content-area">
+            <div class="grid-2" style="align-items: start;">
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <div class="arrow-row">
+                        <div class="before">18 rows per request</div>
+                        <div class="arrow">→</div>
+                        <div class="after">1 row per request</div>
+                    </div>
+                    <div class="card">
+                        <h4>What was rebuilt</h4>
+                        <ul>
+                            <li>Core query logic for account data</li>
+                            <li>24-month rolling window</li>
+                            <li>Materialized views across HubSpot, Stripe, Appdata</li>
+                        </ul>
+                    </div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap: 16px;">
+                    <div class="stat-box">
+                        <div class="number">10–20×</div>
+                        <div class="label">Faster refresh expected</div>
+                    </div>
+                    <div class="highlight-box">
+                        <p>Traffic Lights, Autorenew, Bonus Calculator — everything sits on top of this. It needed to be right.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">7 / 14</div>
+    </div>
+
+    <!-- SLIDE 8: HubSpot -->
+    <div class="slide">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg8" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg8)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <h2>HubSpot: <span>Making It Usable</span></h2>
+        <div class="content-area">
+            <div class="grid-3" style="margin-bottom: 16px;">
+                <div class="stat-box">
+                    <div class="number">1,613</div>
+                    <div class="label">Properties reviewed</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">411</div>
+                    <div class="label">Workflows reviewed</div>
+                </div>
+                <div class="stat-box" style="background: #1a1a1a;">
+                    <div class="number" style="font-size: 36px;">129 kept<br><span style="color: #888;">186 archived</span></div>
+                    <div class="label">Workflows outcome</div>
+                </div>
+            </div>
+            <div class="highlight-box">
+                <p>New Breed went beyond the audit — marketing events build, video walkthroughs, workflow rebuilds, access &amp; permissions cleanup. Retainer ends April 30.</p>
+            </div>
+        </div>
+        <div class="slide-number">8 / 14</div>
+    </div>
+
+    <!-- SLIDE 9: Marketing -->
+    <div class="slide">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg9" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg9)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <h2>Marketing: <span>New Ways of Working</span></h2>
+        <div class="content-area">
+            <div class="two-col">
+                <div style="display: flex; flex-direction: column; gap: 14px;">
+                    <div class="card">
+                        <h4>What changed</h4>
+                        <ul>
+                            <li>New #marketing-ops channel</li>
+                            <li>Intake form — complete action, no redirection</li>
+                            <li>Lunch &amp; Learn with Becky and Charlotte</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h4>Who's embedded</h4>
+                        <ul>
+                            <li>Mina — first point of contact</li>
+                            <li>Nat — structured support</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="highlight-box" style="align-self: stretch; display: flex; align-items: center;">
+                    <p>Core Ops is now a partner to Marketing, not a ticket queue. They come to us with ideas, not just requests.</p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">9 / 14</div>
+    </div>
+
+    <!-- SLIDE 10: Hackathon -->
+    <div class="slide center">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg10" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg10)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <h2 style="text-align:center;">Hackathon — <span>March 9</span></h2>
+        <div class="big-stat-center">
+            <div class="number">217h</div>
+            <div class="sub">per month in recurring savings</div>
+            <div class="caption">6 projects shipped in one day &nbsp;·&nbsp; Going quarterly</div>
+        </div>
+        <div class="slide-number">10 / 14</div>
+    </div>
+
+    <!-- SLIDE 11: Associate Programme -->
+    <div class="slide">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg11" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg11)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <h2>Associate <span>Programme</span></h2>
+        <div class="content-area">
+            <div class="two-col">
+                <div class="card">
+                    <h4>Nat</h4>
+                    <ul>
+                        <li>First projects delivered</li>
+                        <li>Structured RevOps work</li>
+                        <li>Building real outputs, not shadowing</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>Mina</h4>
+                    <ul>
+                        <li>First projects delivered</li>
+                        <li>Embedded in marketing ops</li>
+                        <li>Hackathon: first solo project</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="highlight-box" style="margin-top: 20px;">
+                <p>This isn't mentoring. Both are doing real work with real outputs. We're building the pipeline from inside the team.</p>
+            </div>
+        </div>
+        <div class="slide-number">11 / 14</div>
+    </div>
+
+    <!-- SLIDE 12: Hiring -->
+    <div class="slide">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg12" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg12)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <h2>Hiring: <span>Senior RevOps</span></h2>
+        <div class="content-area">
+            <div class="two-col">
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <div class="highlight-box">
+                        <p><strong>Not Marketing Ops — Revenue Operations.</strong> HubSpot, pipeline, forecasting infrastructure.</p>
+                    </div>
+                    <div class="card">
+                        <h4>The brief</h4>
+                        <ul>
+                            <li>Own the revenue operations layer</li>
+                            <li>Deep HubSpot expertise</li>
+                            <li>Pipeline and forecasting depth</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card">
+                    <h4>Jaredd: moving to Core Ops Lead</h4>
+                    <p style="margin-top: 10px; font-size: 16px; line-height: 1.6;">Jaredd steps into the lead role. The new hire goes deep on RevOps. Gives us the right structure for where we're heading in Q2 and beyond.</p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">12 / 14</div>
+    </div>
+
+    <!-- SLIDE 13: Q2 Preview -->
+    <div class="slide">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg13" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg13)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <h2>Q2: <span>What We're Building Toward</span></h2>
+        <div class="content-area">
+            <div class="grid-2">
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <div class="card">
+                        <h4>Sigma</h4>
+                        <p style="font-size:15px;">Move from pilot to operating layer for the full team</p>
+                    </div>
+                    <div class="card">
+                        <h4>Traffic Lights</h4>
+                        <p style="font-size:15px;">Iron out the kinks, make it genuinely useful — not just fast</p>
+                    </div>
+                    <div class="card">
+                        <h4>Bonus Calculator</h4>
+                        <p style="font-size:15px;">Fix the one-off invoice gap, live for Q2 payouts</p>
+                    </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <div class="card">
+                        <h4>HubSpot</h4>
+                        <p style="font-size:15px;">Naming convention rollout, self-serve redesign</p>
+                    </div>
+                    <div class="card">
+                        <h4>Data hire / Ilias</h4>
+                        <p style="font-size:15px;">Confirm fractional arrangement for infrastructure support</p>
+                    </div>
+                    <div class="card">
+                        <h4>Hackathon 2</h4>
+                        <p style="font-size:15px;">Q2 edition — quarterly cadence locked in</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">13 / 14</div>
+    </div>
+
+    <!-- SLIDE 14: Closing -->
+    <div class="slide center">
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 330" width="110" height="37"><defs><linearGradient id="zg14" x1="2448.23" y1="-1225.9" x2="2688.74" y2="-1225.9" gradientTransform="translate(-1061.69 -2405.72) rotate(90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00ffce"/><stop offset="1" stop-color="#0ee6bd"/></linearGradient></defs><rect width="975" height="330" rx="39.97" ry="39.97" fill="#000"/><path fill="#fff" d="M867.21,177.56h51.57c-8.24-28.23-39.82-45.02-85.02-45.02-23.25,0-44.66,4.96-60.3,13.95-18.2,10.47-27.82,26.14-27.82,45.29s8.7,34.38,25.87,44.54c15.29,9.05,36.81,13.83,62.25,13.83,57.75,0,77.55-24,84.31-39.77h-52.1c-7,8.13-18.27,12.25-33.52,12.25-22.81,0-36.97-11.82-36.97-30.85,0-9.9,3.97-18.15,11.49-23.86,6.67-5.07,15.87-7.86,25.92-7.86,16.51,0,30.11,6.98,34.32,17.49Z"/><polygon fill="#fff" points="318.42 201.75 318.42 245.79 490.72 245.79 490.72 214.33 373.26 214.33 490.72 127.16 490.72 83.12 321.45 83.12 320.65 114.58 435.52 114.58 318.42 201.75"/><path fill="#fff" d="M656.02,159.63c19.32,0,30.85,11.04,30.85,29.54v56.62h48.53l.43-61.88c.1-13.86-4.17-25.24-12.69-33.83-10.38-10.46-26.92-16.22-46.56-16.22-24.81,0-45,8.76-56.85,24.66l-1.96,2.63-5.83-23.79h-40.54v108.44h48.52v-50.5c0-22,13.83-35.66,36.1-35.66Z"/><rect fill="#fff" x="506.15" y="137.36" width="48.95" height="108.44"/><path fill="url(#zg14)" d="M269.42,217.91V107.63c0-3.57-1.9-6.87-4.99-8.65l-95.21-55.12c-3.1-1.79-6.92-1.79-10.02,0L63.98,98.97c-3.09,1.79-4.99,5.09-4.99,8.65v110.28c0,3.57,1.9,6.87,4.99,8.65l95.21,55.12c3.1,1.79,6.92,1.79,10.02,0l95.21-55.12c3.09-1.79,4.99-5.09,4.99-8.65Z"/><polygon points="148.75 91.91 107 116.24 107 133.18 140.53 113.61 140.7 113.78 114.89 161.12 114.89 179.04 172.1 145.83 172.26 146 127.38 209.78 127.38 230 245.75 161.29 227.83 150.93 161.41 189.89 161.25 189.73 203.33 127.42 188.21 118.54 136.59 148.63 136.42 148.46 163.39 100.46 148.75 91.91"/></svg></div>
+        <p class="closing-statement">We're removing friction so people<br>bring us <span>ideas</span>, not just fixes.<br><br>Q1 built the foundation.<br>Q2 is what sits on top of it.</p>
+        <div class="slide-number">14 / 14</div>
+    </div>
+
+    <!-- Navigation dots -->
+    <div class="nav-dots" id="navDots"></div>
+
+</div>
+
+<script>
+    const slides = document.querySelectorAll('.slide');
+    const dotsContainer = document.getElementById('navDots');
+    let currentSlide = 0;
+
+    // Create dots
+    slides.forEach((_, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+        dot.dataset.slide = i;
+        dot.addEventListener('click', () => showSlide(i));
+        dotsContainer.appendChild(dot);
+    });
+
+    function showSlide(n) {
+        slides[currentSlide].classList.remove('active');
+        dotsContainer.children[currentSlide].classList.remove('active');
+        currentSlide = (n + slides.length) % slides.length;
+        slides[currentSlide].classList.add('active');
+        dotsContainer.children[currentSlide].classList.add('active');
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ') showSlide(currentSlide + 1);
+        if (e.key === 'ArrowLeft') showSlide(currentSlide - 1);
+    });
+</script>
+</body>
+</html>
